@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="pageTitle">Flash AI — by Shubham</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body {
+      background-color: #131314;
+      color: #e3e3e3;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .gemini-surface {
+      background-color: #1e1f20;
+    }
+    .gemini-surface-hover:hover {
+      background-color: #282a2c;
+    }
+    .gemini-gradient-text {
+      background: linear-gradient(90deg, #4285f4, #9b72cb, #8ab4f8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .flash-spark-badge {
+      background: radial-gradient(circle at 30% 25%, #242731 0%, #15161a 75%);
+      border: 1px solid rgba(138, 180, 248, 0.22);
+      box-shadow: 0 0 24px rgba(66, 133, 244, 0.28);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #333537; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4a4d50; }
+
+    .dot-flashing {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .dot-flashing span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #8ab4f8;
+      animation: bounce 1.4s infinite ease-in-out both;
+    }
+    .dot-flashing span:nth-child(1) { animation-delay: -0.32s; }
+    .dot-flashing span:nth-child(2) { animation-delay: -0.16s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body class="h-screen flex overflow-hidden">
+
+  <!-- Reusable 2nd Logo SVG Template -->
+  <svg class="hidden" aria-hidden="true">
+    <defs>
+      <linearGradient id="flashSparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#8ab4f8" />
+        <stop offset="50%" stop-color="#4285f4" />
+        <stop offset="100%" stop-color="#9b72cb" />
+      </linearGradient>
+      <linearGradient id="flashArcGrad" x1="15%" y1="85%" x2="85%" y2="15%">
+        <stop offset="0%" stop-color="#9b72cb" />
+        <stop offset="55%" stop-color="#4285f4" />
+        <stop offset="100%" stop-color="#8ab4f8" />
+      </linearGradient>
+    </defs>
+    <symbol id="flash-spark-emblem" viewBox="0 0 64 64">
+      <!-- Four-point Spark Star -->
+      <path
+        d="M32 7 C34.5 19.5, 44.5 29.5, 57 32 C44.5 34.5, 34.5 44.5, 32 57 C29.5 44.5, 19.5 34.5, 7 32 C19.5 29.5, 29.5 19.5, 32 7 Z"
+        fill="url(#flashSparkGrad)"
+      />
+      <!-- Inner subtle dark diamond highlight -->
+      <path
+        d="M32 23 C33.5 28.5, 35.5 30.5, 41 32 C35.5 33.5, 33.5 35.5, 32 41 C30.5 35.5, 28.5 33.5, 23 32 C28.5 30.5, 30.5 28.5, 32 23 Z"
+        fill="#16181d"
+        opacity="0.75"
+      />
+      <!-- Swift Motion Arc -->
+      <path
+        d="M14 44 C11 33, 21 19, 37 15 C45 13, 51 16, 51 22 C51 29, 39 39, 24 45 C18 47.2, 15.2 46.2, 14 44 Z"
+        fill="none"
+        stroke="url(#flashArcGrad)"
+        stroke-width="4.2"
+        stroke-linecap="round"
+      />
+    </symbol>
+  </svg>
+
+  <!-- Mobile Sidebar Overlay -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-black/60 z-30 hidden md:hidden"></div>
+
+  <!-- Left Sidebar -->
+  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-72 bg-[#1e1f20] flex flex-col justify-between p-3 transform -translate-x-full md:translate-x-0 transition-transform duration-200 border-r border-white/5 shrink-0">
+    <div class="space-y-4 min-h-0 flex-1 flex flex-col">
+      <!-- Top Sidebar Header -->
+      <div class="flex items-center justify-between px-1 pt-1 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl flash-spark-badge flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6"><use href="#flash-spark-emblem"></use></svg>
+          </div>
+          <div>
+            <div id="brandNameDisplay" class="font-semibold text-sm tracking-tight text-white leading-none">Flash AI</div>
+            <div id="creatorSubDisplay" class="text-[10px] text-gray-400 mt-0.5">by Shubham</div>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" type="button" class="md:hidden text-gray-400 hover:text-white p-1.5 rounded-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- New Chat Button -->
+      <button id="newChatBtn" type="button" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full bg-[#282a2c] hover:bg-[#333537] text-sm text-gray-200 font-medium transition shrink-0">
+        <i class="fa-solid fa-plus text-gray-400"></i>
+        <span>New chat</span>
+      </button>
+
+      <!-- Saved Chats List -->
+      <div class="flex-1 overflow-y-auto min-h-0">
+        <p class="px-3 text-[11px] font-medium text-gray-400 uppercase tracking-wider mb-2">Recent Chats</p>
+        <div id="chatHistoryList" class="space-y-1 text-xs"></div>
+      </div>
+    </div>
+
+    <!-- Sidebar Footer -->
+    <div class="space-y-2 pt-3 border-t border-white/10 shrink-0">
+      <button id="openSettingsBtn" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded-xl gemini-surface-hover text-xs text-gray-300 transition">
+        <span class="flex items-center gap-2">
+          <i class="fa-solid fa-sliders text-blue-400"></i>
+          <span>Brand & API Settings</span>
+        </span>
+        <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+      </button>
+      <div class="px-3 py-1 text-[11px] text-gray-500 flex items-center justify-between">
+        <span id="footerCreatorText">Owner: Shubham</span>
+        <span class="text-blue-400 font-medium">Flash AI</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Chat Area -->
+  <div class="flex-1 flex flex-col h-full relative min-w-0">
+
+    <!-- Top Navbar -->
+    <header class="h-14 px-4 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-3">
+        <button id="openSidebarBtn" type="button" class="md:hidden text-gray-300 hover:text-white p-2 rounded-full gemini-surface-hover">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="flex items-center gap-2">
+          <span id="topBrandTitle" class="text-lg font-semibold text-gray-100">Flash AI</span>
+          <span id="activeModelBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-[#1e1f20] border border-white/10 text-gray-300 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            mercury-coder-small
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="topSettingsBtn" type="button" title="Configure Brand & API Key" class="text-xs bg-[#1e1f20] hover:bg-[#282a2c] border border-white/10 px-3 py-1.5 rounded-full text-gray-300 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-key text-blue-400"></i>
+          <span class="hidden sm:inline">Settings</span>
+        </button>
+        <div id="userAvatarBadge" class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center text-xs font-bold text-white">
+          SH
+        </div>
+      </div>
+    </header>
+
+    <!-- Scrollable Chat Messages / Welcome Screen -->
+    <main id="chatContainer" class="flex-1 overflow-y-auto px-4 sm:px-6 pb-6">
+      <div class="max-w-3xl mx-auto h-full flex flex-col">
+
+        <!-- Gemini-Style Welcome Screen -->
+        <div id="welcomeScreen" class="my-auto py-8 space-y-8">
+          <div class="space-y-2">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl flash-spark-badge mb-2">
+              <svg class="w-9 h-9"><use href="#flash-spark-emblem"></use></svg>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight">
+              <span id="greetingTitle" class="gemini-gradient-text">Hello, Shubham</span>
+            </h1>
+            <p class="text-xl sm:text-2xl text-[#5e5f61] font-medium">
+              Aaj main aapki kya madad kar sakta hoon?
+            </p>
+          </div>
+
+          <!-- Quick Suggestion Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <button type="button" class="suggestion-card text-left p-4 rounded-2xl gemini-surface gemini-surface-hover transition flex flex-col justify-between h-36 border border-white/5" data-prompt="Ek modern responsive website ka clean HTML, CSS aur JavaScript code likho.">
+              <span class="text-xs sm:text-sm text-gray-200 leading-snug">Website & code turant likhein</span>
+              <span class="w-8 h-8 rounded-full bg-[#131314] flex items-center justify-center self-end text-blue-400">
+                <i class="fa-solid fa-code text-xs"></i>
+              </span>
+            </button>
+
+            <button type="button" class="suggestion-card text-left p-4 rounded-2xl gemini-surface gemini-surface-hover transition flex flex-col justify-between h-36 border border-white/5" data-prompt="Mujhe maths aur science ke kisi bhi sawal ko step-by-step aasaan tarike se samjhao.">
+              <span class="text-xs sm:text-sm text-gray-200 leading-snug">Mushkil sawal step-by-step samjhein</span>
+              <span class="w-8 h-8 rounded-full bg-[#131314] flex items-center justify-center self-end text-purple-400">
+                <i class="fa-solid fa-graduation-cap text-xs"></i>
+              </span>
+            </button>
+
+            <button type="button" class="suggestion-card text-left p-4 rounded-2xl gemini-surface gemini-surface-hover transition flex flex-col justify-between h-36 border border-white/5" data-prompt="Ek short aur engaging YouTube Shorts script likho.">
+              <span class="text-xs sm:text-sm text-gray-200 leading-snug">Short video script & ideas banayein</span>
+              <span class="w-8 h-8 rounded-full bg-[#131314] flex items-center justify-center self-end text-amber-400">
+                <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+              </span>
+            </button>
+
+            <button type="button" class="suggestion-card text-left p-4 rounded-2xl gemini-surface gemini-surface-hover transition flex flex-col justify-between h-36 border border-white/5" data-prompt="Tumhe kisne banaya hai aur tum kya-kya kar sakte ho?">
+              <span class="text-xs sm:text-sm text-gray-200 leading-snug">Mere AI ke baare mein jaanein</span>
+              <span class="w-8 h-8 rounded-full bg-[#131314] flex items-center justify-center self-end text-emerald-400">
+                <i class="fa-regular fa-lightbulb text-xs"></i>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Messages Feed -->
+        <div id="messagesList" class="hidden space-y-6 pt-4 pb-6"></div>
+
+      </div>
+    </main>
+
+    <!-- Bottom Pill Input Bar -->
+    <footer class="px-4 pb-4 pt-2 shrink-0 bg-[#131314]">
+      <div class="max-w-3xl mx-auto">
+        <div id="attachmentPreview" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-[#1e1f20] border border-white/10 inline-flex items-center gap-2 text-xs text-gray-300">
+          <i class="fa-solid fa-file-lines text-blue-400"></i>
+          <span id="attachmentName">file.txt</span>
+          <button id="removeAttachmentBtn" type="button" class="text-gray-400 hover:text-white ml-1">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="gemini-surface rounded-3xl px-4 py-2.5 border border-white/10 focus-within:border-blue-400/50 transition shadow-lg">
+          <textarea
+            id="userInput"
+            rows="1"
+            placeholder="Kuch bhi puchhein..."
+            class="w-full bg-transparent text-sm sm:text-base text-gray-100 placeholder-gray-400 focus:outline-none resize-none max-h-36 leading-relaxed"
+          ></textarea>
+
+          <div class="flex items-center justify-between pt-2">
+            <div class="flex items-center gap-1">
+              <input type="file" id="fileInput" class="hidden" accept=".txt,.js,.html,.css,.py,.json,.md" />
+              <button id="attachBtn" type="button" title="Attach Text/Code File" class="w-9 h-9 rounded-full hover:bg-[#282a2c] text-gray-300 flex items-center justify-center transition">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+              <button id="micBtn" type="button" title="Voice Input" class="w-9 h-9 rounded-full hover:bg-[#282a2c] text-gray-300 flex items-center justify-center transition">
+                <i class="fa-solid fa-microphone"></i>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span id="inputBrandLabel" class="text-[11px] text-gray-500 hidden sm:inline">Flash AI</span>
+              <button id="sendBtn" type="button" class="w-9 h-9 rounded-full bg-blue-500 hover:bg-blue-400 text-white flex items-center justify-center transition">
+                <i class="fa-solid fa-arrow-up text-sm"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-center text-[11px] text-gray-500 mt-2">
+          <span id="disclaimerBrand">Flash AI</span> can make mistakes. Always double-check important code and facts.
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Brand & API Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+    <div class="bg-[#1e1f20] border border-white/10 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg flash-spark-badge flex items-center justify-center">
+            <svg class="w-5 h-5"><use href="#flash-spark-emblem"></use></svg>
+          </div>
+          <h3 class="font-semibold text-base text-white">App Brand & API Setup</h3>
+        </div>
+        <button id="closeModalBtn" type="button" class="text-gray-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-gray-300 mb-1">AI App Name</label>
+          <input id="appNameInput" type="text" value="Flash AI" class="w-full bg-[#131314] border border-white/10 rounded-xl px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-blue-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-300 mb-1">Aapka Naam (Owner / Creator)</label>
+          <input id="creatorNameInput" type="text" value="Shubham" class="w-full bg-[#131314] border border-white/10 rounded-xl px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-blue-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-300 mb-1">API Endpoint URL</label>
+          <input id="endpointInput" type="text" value="https://api.inceptionlabs.ai/v1/chat/completions" class="w-full bg-[#131314] border border-white/10 rounded-xl px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-blue-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-300 mb-1">Model Name</label>
+          <input id="modelNameInput" type="text" value="mercury-coder-small" class="w-full bg-[#131314] border border-white/10 rounded-xl px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-blue-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-300 mb-1">API Key (Optional for Demo Mode)</label>
+          <input id="apiKeyInput" type="password" placeholder="Enter your API key..." class="w-full bg-[#131314] border border-white/10 rounded-xl px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-blue-400" />
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="saveSettingsBtn" type="button" class="px-4 py-2 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-xs font-medium transition">
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const openSidebarBtn = document.getElementById('openSidebarBtn');
+    const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+    const newChatBtn = document.getElementById('newChatBtn');
+    const chatHistoryList = document.getElementById('chatHistoryList');
+
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const messagesList = document.getElementById('messagesList');
+    const chatContainer = document.getElementById('chatContainer');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    const attachBtn = document.getElementById('attachBtn');
+    const fileInput = document.getElementById('fileInput');
+    const attachmentPreview = document.getElementById('attachmentPreview');
+    const attachmentName = document.getElementById('attachmentName');
+    const removeAttachmentBtn = document.getElementById('removeAttachmentBtn');
+    const micBtn = document.getElementById('micBtn');
+
+    const settingsModal = document.getElementById('settingsModal');
+    const openSettingsBtn = document.getElementById('openSettingsBtn');
+    const topSettingsBtn = document.getElementById('topSettingsBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+
+    const appNameInput = document.getElementById('appNameInput');
+    const creatorNameInput = document.getElementById('creatorNameInput');
+    const endpointInput = document.getElementById('endpointInput');
+    const modelNameInput = document.getElementById('modelNameInput');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const apiStatusDot = document.getElementById('apiStatusDot');
+
+    let conversationHistory = [];
+    let savedSessions = [];
+    let attachedFileText = '';
+
+    function readStorageSafe(key, fallback) {
+      try {
+        return localStorage.getItem(key) ?? fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function writeStorageSafe(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (_) {}
+    }
+
+    try {
+      savedSessions = JSON.parse(readStorageSafe('flash_ai_sessions', '[]')) || [];
+    } catch (_) {
+      savedSessions = [];
+    }
+
+    function getInitials(name) {
+      const parts = (name || 'FL').trim().split(/\s+/);
+      return parts.length > 1
+        ? (parts[0][0] + parts[1][0]).toUpperCase()
+        : parts[0].slice(0, 2).toUpperCase();
+    }
+
+    function applyBrandAndSettings() {
+      const appName = (readStorageSafe('flash_ai_app_name', 'Flash AI')).trim() || 'Flash AI';
+      const creatorName = (readStorageSafe('flash_ai_creator_name', 'Shubham')).trim() || 'Shubham';
+      const endpoint = (readStorageSafe('flash_ai_endpoint', 'https://api.inceptionlabs.ai/v1/chat/completions')).trim();
+      const model = (readStorageSafe('flash_ai_model', 'mercury-coder-small')).trim();
+      const apiKey = (readStorageSafe('flash_ai_key', '')).trim();
+
+      appNameInput.value = appName;
+      creatorNameInput.value = creatorName;
+      endpointInput.value = endpoint;
+      modelNameInput.value = model;
+      apiKeyInput.value = apiKey;
+
+      document.title = `${appName} — by ${creatorName}`;
+      document.getElementById('brandNameDisplay').textContent = appName;
+      document.getElementById('creatorSubDisplay').textContent = `by ${creatorName}`;
+      document.getElementById('footerCreatorText').textContent = `Owner: ${creatorName}`;
+      document.getElementById('topBrandTitle').textContent = appName;
+      document.getElementById('activeModelBadge').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>${model}`;
+      document.getElementById('userAvatarBadge').textContent = getInitials(creatorName);
+      document.getElementById('greetingTitle').textContent = `Hello, ${creatorName}`;
+      document.getElementById('inputBrandLabel').textContent = appName;
+      document.getElementById('disclaimerBrand').textContent = appName;
+
+      apiStatusDot.className = apiKey ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-400';
+    }
+
+    function renderSavedSessions() {
+      chatHistoryList.innerHTML = '';
+      if (!savedSessions.length) {
+        chatHistoryList.innerHTML = `<div class="px-3 py-2 text-gray-500">Koi saved chat nahi hai</div>`;
+        return;
+      }
+      savedSessions.forEach((session) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left px-3 py-2 rounded-lg hover:bg-[#282a2c] text-gray-300 truncate flex items-center gap-2 transition';
+        btn.innerHTML = `<i class="fa-regular fa-message text-gray-400 shrink-0"></i><span class="truncate">${session.title}</span>`;
+        btn.addEventListener('click', () => {
+          conversationHistory = [...session.messages];
+          messagesList.innerHTML = '';
+          welcomeScreen.classList.add('hidden');
+          messagesList.classList.remove('hidden');
+          conversationHistory.forEach(msg => appendMessage(msg.role, msg.content));
+          closeSidebar();
+        });
+        chatHistoryList.appendChild(btn);
+      });
+    }
+
+    function archiveCurrentSession() {
+      if (!conversationHistory.length) return;
+      const firstUser = conversationHistory.find(m => m.role === 'user')?.content || 'Saved Chat';
+      savedSessions.unshift({
+        title: firstUser.slice(0, 32),
+        messages: [...conversationHistory]
+      });
+      savedSessions = savedSessions.slice(0, 15);
+      writeStorageSafe('flash_ai_sessions', JSON.stringify(savedSessions));
+      renderSavedSessions();
+    }
+
+    applyBrandAndSettings();
+    renderSavedSessions();
+
+    function openModal() { settingsModal.classList.remove('hidden'); settingsModal.classList.add('flex'); }
+    function closeModal() { settingsModal.classList.add('hidden'); settingsModal.classList.remove('flex'); }
+    openSettingsBtn.addEventListener('click', openModal);
+    topSettingsBtn.addEventListener('click', openModal);
+    closeModalBtn.addEventListener('click', closeModal);
+
+    saveSettingsBtn.addEventListener('click', () => {
+      writeStorageSafe('flash_ai_app_name', appNameInput.value.trim() || 'Flash AI');
+      writeStorageSafe('flash_ai_creator_name', creatorNameInput.value.trim() || 'Shubham');
+      writeStorageSafe('flash_ai_endpoint', endpointInput.value.trim() || 'https://api.inceptionlabs.ai/v1/chat/completions');
+      writeStorageSafe('flash_ai_model', modelNameInput.value.trim() || 'mercury-coder-small');
+      writeStorageSafe('flash_ai_key', apiKeyInput.value.trim());
+      applyBrandAndSettings();
+      closeModal();
+    });
+
+    openSidebarBtn.addEventListener('click', () => {
+      sidebar.classList.remove('-translate-x-full');
+      sidebarOverlay.classList.remove('hidden');
+    });
+    function closeSidebar() {
+      sidebar.classList.add('-translate-x-full');
+      sidebarOverlay.classList.add('hidden');
+    }
+    closeSidebarBtn.addEventListener('click', closeSidebar);
+    sidebarOverlay.addEventListener('click', closeSidebar);
+
+    userInput.addEventListener('input', () => {
+      userInput.style.height = 'auto';
+      userInput.style.height = Math.min(userInput.scrollHeight, 144) + 'px';
+    });
+
+    document.querySelectorAll('.suggestion-card').forEach(card => {
+      card.addEventListener('click', () => {
+        userInput.value = card.getAttribute('data-prompt');
+        handleSend();
+      });
+    });
+
+    attachBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      attachmentName.textContent = file.name;
+      attachmentPreview.classList.remove('hidden');
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        attachedFileText = `\n[Attached File: ${file.name}]\n${String(ev.target.result).slice(0, 4000)}`;
+      };
+      reader.readAsText(file);
+    });
+    removeAttachmentBtn.addEventListener('click', () => {
+      attachedFileText = '';
+      fileInput.value = '';
+      attachmentPreview.classList.add('hidden');
+    });
+
+    micBtn.addEventListener('click', () => {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert('Aapke browser mein voice input supported nahi hai.');
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'hi-IN';
+      micBtn.classList.add('text-rose-400', 'animate-pulse');
+      recognition.onresult = (event) => {
+        userInput.value = event.results[0][0].transcript;
+        userInput.dispatchEvent(new Event('input'));
+        micBtn.classList.remove('text-rose-400', 'animate-pulse');
+      };
+      recognition.onerror = () => micBtn.classList.remove('text-rose-400', 'animate-pulse');
+      recognition.onend = () => micBtn.classList.remove('text-rose-400', 'animate-pulse');
+      recognition.start();
+    });
+
+    newChatBtn.addEventListener('click', () => {
+      archiveCurrentSession();
+      conversationHistory = [];
+      messagesList.innerHTML = '';
+      messagesList.classList.add('hidden');
+      welcomeScreen.classList.remove('hidden');
+      closeSidebar();
+    });
+
+    function formatMessageHTML(text) {
+      const escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      return escaped.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const languageLabel = lang || 'code';
+        return `
+          <div class="my-3 rounded-xl overflow-hidden border border-white/10 bg-[#0d0e10]">
+            <div class="flex items-center justify-between px-3.5 py-2 bg-[#1e1f20] text-xs text-gray-400">
+              <span>${languageLabel}</span>
+              <button type="button" onclick="copyCodeBlock(this)" class="hover:text-white flex items-center gap-1.5 transition">
+                <i class="fa-regular fa-copy"></i>
+                <span>Copy code</span>
+              </button>
+            </div>
+            <pre class="p-3.5 overflow-x-auto text-xs font-mono text-emerald-300 leading-relaxed"><code>${code.trim()}</code></pre>
+          </div>
+        `;
+      }).replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
+        .replace(/\n/g, '<br>');
+    }
+
+    window.copyCodeBlock = function(btn) {
+      const codeEl = btn.closest('div').nextElementSibling;
+      navigator.clipboard.writeText(codeEl.innerText);
+      const span = btn.querySelector('span');
+      span.textContent = 'Copied!';
+      setTimeout(() => (span.textContent = 'Copy code'), 1500);
+    };
+
+    function appendMessage(role, content) {
+      const appName = readStorageSafe('flash_ai_app_name', 'Flash AI');
+      welcomeScreen.classList.add('hidden');
+      messagesList.classList.remove('hidden');
+
+      const wrapper = document.createElement('div');
+      if (role === 'user') {
+        wrapper.className = 'flex justify-end';
+        wrapper.innerHTML = `
+          <div class="max-w-[85%] sm:max-w-[75%] bg-[#282a2c] text-gray-100 px-4 py-3 rounded-3xl rounded-br-md text-sm leading-relaxed whitespace-pre-wrap">
+            ${content.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+          </div>
+        `;
+      } else {
+        wrapper.className = 'flex items-start gap-3.5';
+        wrapper.innerHTML = `
+          <div class="w-8 h-8 rounded-full flash-spark-badge flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-5 h-5"><use href="#flash-spark-emblem"></use></svg>
+          </div>
+          <div class="flex-1 min-w-0 text-sm text-gray-200 leading-relaxed space-y-2">
+            <div class="font-semibold text-xs text-gray-400">${appName}</div>
+            <div class="ai-content">${formatMessageHTML(content)}</div>
+          </div>
+        `;
+      }
+      messagesList.appendChild(wrapper);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    async function handleSend() {
+      const rawText = userInput.value.trim();
+      if (!rawText && !attachedFileText) return;
+
+      const fullPrompt = rawText + attachedFileText;
+      appendMessage('user', rawText || 'Attached file');
+
+      userInput.value = '';
+      userInput.style.height = 'auto';
+      attachedFileText = '';
+      attachmentPreview.classList.add('hidden');
+
+      conversationHistory.push({ role: 'user', content: fullPrompt });
+
+      const loadingBubble = document.createElement('div');
+      loadingBubble.className = 'flex items-start gap-3.5';
+      loadingBubble.innerHTML = `
+        <div class="w-8 h-8 rounded-full flash-spark-badge flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5"><use href="#flash-spark-emblem"></use></svg>
+        </div>
+        <div class="pt-2">
+          <div class="dot-flashing"><span></span><span></span><span></span></div>
+        </div>
+      `;
+      messagesList.appendChild(loadingBubble);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+
+      const appName = readStorageSafe('flash_ai_app_name', 'Flash AI');
+      const creatorName = readStorageSafe('flash_ai_creator_name', 'Shubham');
+      const apiKey = readStorageSafe('flash_ai_key', '').trim();
+      const endpoint = readStorageSafe('flash_ai_endpoint', 'https://api.inceptionlabs.ai/v1/chat/completions').trim();
+      const model = readStorageSafe('flash_ai_model', 'mercury-coder-small').trim();
+
+      const systemIdentity = `You are ${appName}, an intelligent and helpful AI assistant created by ${creatorName}. Whenever anyone asks who created or built you, clearly say that you were created by ${creatorName}. Format code blocks using markdown triple backticks.`;
+
+      try {
+        if (!apiKey) {
+          await new Promise(r => setTimeout(r, 500));
+          loadingBubble.remove();
+          const demoReply = `Namaste! Main **${appName}** hoon, aur mujhe **${creatorName}** ne banaya hai.\n\nAbhi aap **Demo Mode** mein hain. Real AI responses aur code generation ke liye **Settings** mein apni API key daalein.\n\n\`\`\`javascript\nconst owner = "${creatorName}";\nconsole.log("${appName} created by " + owner);\n\`\`\``;
+          appendMessage('assistant', demoReply);
+          conversationHistory.push({ role: 'assistant', content: demoReply });
+          return;
+        }
+
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: model,
+            messages: [
+              { role: 'system', content: systemIdentity },
+              ...conversationHistory
+            ],
+            temperature: 0.5
+          })
+        });
+
+        const data = await response.json();
+        loadingBubble.remove();
+
+        if (!response.ok) {
+          throw new Error(data.error?.message || `Error ${response.status}`);
+        }
+
+        const aiText = data.choices?.[0]?.message?.content || 'Koi jawab nahi mila.';
+        appendMessage('assistant', aiText);
+        conversationHistory.push({ role: 'assistant', content: aiText });
+      } catch (err) {
+        loadingBubble.remove();
+        appendMessage('assistant', `❌ Connection Error: ${err.message}\n\nUpar **Settings** mein API endpoint aur key check karein.`);
+      }
+    }
+
+    sendBtn.addEventListener('click', handleSend);
+    userInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSend();
+      }
+    });
+  </script>
+</body>
+</html>
