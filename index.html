@@ -54,7 +54,7 @@
 </head>
 <body class="h-screen flex overflow-hidden">
 
-  <!-- Reusable 2nd Logo SVG Template -->
+  <!-- 2nd Logo SVG Emblem -->
   <svg class="hidden" aria-hidden="true">
     <defs>
       <linearGradient id="flashSparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -69,18 +69,15 @@
       </linearGradient>
     </defs>
     <symbol id="flash-spark-emblem" viewBox="0 0 64 64">
-      <!-- Four-point Spark Star -->
       <path
         d="M32 7 C34.5 19.5, 44.5 29.5, 57 32 C44.5 34.5, 34.5 44.5, 32 57 C29.5 44.5, 19.5 34.5, 7 32 C19.5 29.5, 29.5 19.5, 32 7 Z"
         fill="url(#flashSparkGrad)"
       />
-      <!-- Inner subtle dark diamond highlight -->
       <path
         d="M32 23 C33.5 28.5, 35.5 30.5, 41 32 C35.5 33.5, 33.5 35.5, 32 41 C30.5 35.5, 28.5 33.5, 23 32 C28.5 30.5, 30.5 28.5, 32 23 Z"
         fill="#16181d"
         opacity="0.75"
       />
-      <!-- Swift Motion Arc -->
       <path
         d="M14 44 C11 33, 21 19, 37 15 C45 13, 51 16, 51 22 C51 29, 39 39, 24 45 C18 47.2, 15.2 46.2, 14 44 Z"
         fill="none"
@@ -97,7 +94,6 @@
   <!-- Left Sidebar -->
   <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-72 bg-[#1e1f20] flex flex-col justify-between p-3 transform -translate-x-full md:translate-x-0 transition-transform duration-200 border-r border-white/5 shrink-0">
     <div class="space-y-4 min-h-0 flex-1 flex flex-col">
-      <!-- Top Sidebar Header -->
       <div class="flex items-center justify-between px-1 pt-1 shrink-0">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl flash-spark-badge flex items-center justify-center shrink-0">
@@ -113,20 +109,17 @@
         </button>
       </div>
 
-      <!-- New Chat Button -->
       <button id="newChatBtn" type="button" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full bg-[#282a2c] hover:bg-[#333537] text-sm text-gray-200 font-medium transition shrink-0">
         <i class="fa-solid fa-plus text-gray-400"></i>
         <span>New chat</span>
       </button>
 
-      <!-- Saved Chats List -->
       <div class="flex-1 overflow-y-auto min-h-0">
         <p class="px-3 text-[11px] font-medium text-gray-400 uppercase tracking-wider mb-2">Recent Chats</p>
         <div id="chatHistoryList" class="space-y-1 text-xs"></div>
       </div>
     </div>
 
-    <!-- Sidebar Footer -->
     <div class="space-y-2 pt-3 border-t border-white/10 shrink-0">
       <button id="openSettingsBtn" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded-xl gemini-surface-hover text-xs text-gray-300 transition">
         <span class="flex items-center gap-2">
@@ -155,7 +148,7 @@
           <span id="topBrandTitle" class="text-lg font-semibold text-gray-100">Flash AI</span>
           <span id="activeModelBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-[#1e1f20] border border-white/10 text-gray-300 flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            mercury-coder-small
+            gemini-2.5-flash
           </span>
         </div>
       </div>
@@ -175,7 +168,7 @@
     <main id="chatContainer" class="flex-1 overflow-y-auto px-4 sm:px-6 pb-6">
       <div class="max-w-3xl mx-auto h-full flex flex-col">
 
-        <!-- Gemini-Style Welcome Screen -->
+        <!-- Welcome Screen -->
         <div id="welcomeScreen" class="my-auto py-8 space-y-8">
           <div class="space-y-2">
             <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl flash-spark-badge mb-2">
@@ -189,7 +182,6 @@
             </p>
           </div>
 
-          <!-- Quick Suggestion Cards -->
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             <button type="button" class="suggestion-card text-left p-4 rounded-2xl gemini-surface gemini-surface-hover transition flex flex-col justify-between h-36 border border-white/5" data-prompt="Ek modern responsive website ka clean HTML, CSS aur JavaScript code likho.">
               <span class="text-xs sm:text-sm text-gray-200 leading-snug">Website & code turant likhein</span>
@@ -299,15 +291,15 @@
         </div>
         <div>
           <label class="block text-xs text-gray-300 mb-1">API Endpoint URL</label>
-          <input id="endpointInput" type="text" value="https://api.inceptionlabs.ai/v1/chat/completions" class="w-full bg-[#131314] border border-white/10 rounded-xl px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-blue-400" />
+          <input id="endpointInput" type="text" value="https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent" class="w-full bg-[#131314] border border-white/10 rounded-xl px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-blue-400" />
         </div>
         <div>
           <label class="block text-xs text-gray-300 mb-1">Model Name</label>
-          <input id="modelNameInput" type="text" value="mercury-coder-small" class="w-full bg-[#131314] border border-white/10 rounded-xl px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-blue-400" />
+          <input id="modelNameInput" type="text" value="gemini-2.5-flash" class="w-full bg-[#131314] border border-white/10 rounded-xl px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-blue-400" />
         </div>
         <div>
-          <label class="block text-xs text-gray-300 mb-1">API Key (Optional for Demo Mode)</label>
-          <input id="apiKeyInput" type="password" placeholder="Enter your API key..." class="w-full bg-[#131314] border border-white/10 rounded-xl px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-blue-400" />
+          <label class="block text-xs text-gray-300 mb-1">API Key</label>
+          <input id="apiKeyInput" type="password" placeholder="AIzaSy... or sk-..." class="w-full bg-[#131314] border border-white/10 rounded-xl px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-blue-400" />
         </div>
       </div>
 
@@ -387,8 +379,8 @@
     function applyBrandAndSettings() {
       const appName = (readStorageSafe('flash_ai_app_name', 'Flash AI')).trim() || 'Flash AI';
       const creatorName = (readStorageSafe('flash_ai_creator_name', 'Shubham')).trim() || 'Shubham';
-      const endpoint = (readStorageSafe('flash_ai_endpoint', 'https://api.inceptionlabs.ai/v1/chat/completions')).trim();
-      const model = (readStorageSafe('flash_ai_model', 'mercury-coder-small')).trim();
+      const endpoint = (readStorageSafe('flash_ai_endpoint', 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent')).trim();
+      const model = (readStorageSafe('flash_ai_model', 'gemini-2.5-flash')).trim();
       const apiKey = (readStorageSafe('flash_ai_key', '')).trim();
 
       appNameInput.value = appName;
@@ -458,8 +450,8 @@
     saveSettingsBtn.addEventListener('click', () => {
       writeStorageSafe('flash_ai_app_name', appNameInput.value.trim() || 'Flash AI');
       writeStorageSafe('flash_ai_creator_name', creatorNameInput.value.trim() || 'Shubham');
-      writeStorageSafe('flash_ai_endpoint', endpointInput.value.trim() || 'https://api.inceptionlabs.ai/v1/chat/completions');
-      writeStorageSafe('flash_ai_model', modelNameInput.value.trim() || 'mercury-coder-small');
+      writeStorageSafe('flash_ai_endpoint', endpointInput.value.trim() || 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent');
+      writeStorageSafe('flash_ai_model', modelNameInput.value.trim() || 'gemini-2.5-flash');
       writeStorageSafe('flash_ai_key', apiKeyInput.value.trim());
       applyBrandAndSettings();
       closeModal();
@@ -625,8 +617,8 @@
       const appName = readStorageSafe('flash_ai_app_name', 'Flash AI');
       const creatorName = readStorageSafe('flash_ai_creator_name', 'Shubham');
       const apiKey = readStorageSafe('flash_ai_key', '').trim();
-      const endpoint = readStorageSafe('flash_ai_endpoint', 'https://api.inceptionlabs.ai/v1/chat/completions').trim();
-      const model = readStorageSafe('flash_ai_model', 'mercury-coder-small').trim();
+      let endpoint = readStorageSafe('flash_ai_endpoint', 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent').trim();
+      const model = readStorageSafe('flash_ai_model', 'gemini-2.5-flash').trim();
 
       const systemIdentity = `You are ${appName}, an intelligent and helpful AI assistant created by ${creatorName}. Whenever anyone asks who created or built you, clearly say that you were created by ${creatorName}. Format code blocks using markdown triple backticks.`;
 
@@ -634,36 +626,76 @@
         if (!apiKey) {
           await new Promise(r => setTimeout(r, 500));
           loadingBubble.remove();
-          const demoReply = `Namaste! Main **${appName}** hoon, aur mujhe **${creatorName}** ne banaya hai.\n\nAbhi aap **Demo Mode** mein hain. Real AI responses aur code generation ke liye **Settings** mein apni API key daalein.\n\n\`\`\`javascript\nconst owner = "${creatorName}";\nconsole.log("${appName} created by " + owner);\n\`\`\``;
+          const demoReply = `Namaste! Main **${appName}** hoon, aur mujhe **${creatorName}** ne banaya hai.\n\nAbhi aap **Demo Mode** mein hain. Real AI responses ke liye **Settings** mein apni API key daalein.\n\n\`\`\`javascript\nconst owner = "${creatorName}";\nconsole.log("${appName} created by " + owner);\n\`\`\``;
           appendMessage('assistant', demoReply);
           conversationHistory.push({ role: 'assistant', content: demoReply });
           return;
         }
 
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`
-          },
-          body: JSON.stringify({
-            model: model,
-            messages: [
-              { role: 'system', content: systemIdentity },
-              ...conversationHistory
-            ],
-            temperature: 0.5
-          })
-        });
+        const isGemini = endpoint.includes('generativelanguage.googleapis.com') || model.toLowerCase().includes('gemini');
 
-        const data = await response.json();
-        loadingBubble.remove();
+        let response;
+        let aiText = '';
 
-        if (!response.ok) {
-          throw new Error(data.error?.message || `Error ${response.status}`);
+        if (isGemini) {
+          if (!endpoint.includes('generativelanguage.googleapis.com') || !endpoint.includes(':generateContent')) {
+            endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+          }
+
+          const geminiContents = conversationHistory.map(m => ({
+            role: m.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: m.content }]
+          }));
+
+          response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey
+            },
+            body: JSON.stringify({
+              system_instruction: {
+                parts: [{ text: systemIdentity }]
+              },
+              contents: geminiContents
+            })
+          });
+
+          const data = await response.json();
+          loadingBubble.remove();
+
+          if (!response.ok) {
+            throw new Error(data.error?.message || `Gemini Error ${response.status}`);
+          }
+
+          aiText = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Koi jawab nahi mila.';
+        } else {
+          response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${apiKey}`
+            },
+            body: JSON.stringify({
+              model: model,
+              messages: [
+                { role: 'system', content: systemIdentity },
+                ...conversationHistory
+              ],
+              temperature: 0.5
+            })
+          });
+
+          const data = await response.json();
+          loadingBubble.remove();
+
+          if (!response.ok) {
+            throw new Error(data.error?.message || `Error ${response.status}`);
+          }
+
+          aiText = data.choices?.[0]?.message?.content || 'Koi jawab nahi mila.';
         }
 
-        const aiText = data.choices?.[0]?.message?.content || 'Koi jawab nahi mila.';
         appendMessage('assistant', aiText);
         conversationHistory.push({ role: 'assistant', content: aiText });
       } catch (err) {
@@ -682,3 +714,6 @@
   </script>
 </body>
 </html>
+
+
+    
