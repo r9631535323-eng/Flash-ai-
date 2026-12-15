@@ -1,0 +1,139 @@
+    function parseJsonSafely(rawText) {
+      try {
+        return { ok: true, data: JSON.parse(rawText) };
+      } catch (_) {
+        return { ok: false, rawText };
+      }
+    }
+
+    async function handleSend() {
+      const rawText = userInput.value.trim();
+      if (!rawText && !attachedFileText) return;
+
+      const fullPrompt = rawText + attachedFileText;
+      appendMessage('user', rawText || 'Attached file');
+
+      userInput.value = '';
+      userInput.style.height = 'auto';
+      attachedFileText = '';
+      attachmentPreview.classList.add('hidden');
+
+      conversationHistory.push({ role: 'user', content: fullPrompt });
+
+      const loadingBubble = document.createElement('div');
+      loadingBubble.className = 'flex items-start gap-3.5';
+      loadingBubble.innerHTML = `
+        <div class="w-8 h-8 rounded-full flash-spark-badge flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5"><use href="#flash-spark-emblem"></use></svg>
+        </div>
+        <div class="pt-2">
+          <div class="dot-flashing"><span></span><span></span><span></span></div>
+        </div>
+      `;
+      messagesList.appendChild(loadingBubble);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+
+      const appName = readStorageSafe('flash_ai_app_name', 'Flash AI');
+      const creatorName = readStorageSafe('flash_ai_creator_name', 'Shubham');
+      const apiKey = readStorageSafe('flash_ai_key', '').trim();
+      let endpoint = readStorageSafe('flash_ai_endpoint', 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent').trim();
+      const model = readStorageSafe('flash_ai_model', 'gemini-2.5-flash').trim();
+
+      const systemIdentity = `You are ${appName}, an intelligent and helpful AI assistant created by ${creatorName}. Whenever anyone asks who created or built you, clearly say that you were created by ${creatorName}. Format code blocks using markdown triple backticks.`;
+
+      try {
+        if (!apiKey) {
+          await new Promise(r => setTimeout(r, 500));
+          loadingBubble.remove();
+          const demoReply = `Namaste! Main **${appName}** hoon, aur mujhe **${creatorName}** ne banaya hai.\n\nAbhi aap **Demo Mode** mein hain. Real AI responses ke liye **Settings** mein apni API key daalein.\n\n\`\`\`javascript\nconst owner = "${creatorName}";\nconsole.log("${appName} created by " + owner);\n\`\`\``;
+          appendMessage('assistant', demoReply);
+          conversationHistory.push({ role: 'assistant', content: demoReply });
+          return;
+        }
+
+        const isGemini = endpoint.includes('generativelanguage.googleapis.com') || model.toLowerCase().includes('gemini');
+
+        let response;
+        let aiText = '';
+
+        if (isGemini) {
+          if (!endpoint.includes('generativelanguage.googleapis.com') || !endpoint.includes(':generateContent')) {
+            endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+          }
+
+          const geminiContents = conversationHistory.map(m => ({
+            role: m.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: m.content }]
+          }));
+
+          response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey
+            },
+            body: JSON.stringify({
+              system_instruction: {
+                parts: [{ text: systemIdentity }]
+              },
+              contents: geminiContents
+            })
+          });
+
+          const responseBodyText = await response.text();
+          loadingBubble.remove();
+
+          const parsed = parseJsonSafely(responseBodyText);
+          if (!parsed.ok) {
+            const snippet = responseBodyText.replace(/\s+/g, ' ').trim().slice(0, 180);
+            throw new Error(`Server ne JSON ke bajay non-JSON response (${response.status}) bheja: ${snippet || 'Empty response'}`);
+          }
+
+          const data = parsed.data;
+          if (!response.ok) {
+            throw new Error(data.error?.message || `Gemini Error ${response.status}`);
+          }
+
+          aiText = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Koi jawab nahi mila.';
+        } else {
+          response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${apiKey}`
+            },
+            body: JSON.stringify({
+              model: model,
+              messages: [
+                { role: 'system', content: systemIdentity },
+                ...conversationHistory
+              ],
+              temperature: 0.5
+            })
+          });
+
+          const responseBodyText = await response.text();
+          loadingBubble.remove();
+
+          const parsed = parseJsonSafely(responseBodyText);
+          if (!parsed.ok) {
+            const snippet = responseBodyText.replace(/\s+/g, ' ').trim().slice(0, 180);
+            throw new Error(`Server ne JSON ke bajay non-JSON response (${response.status}) bheja: ${snippet || 'Empty response'}`);
+          }
+
+          const data = parsed.data;
+          if (!response.ok) {
+            throw new Error(data.error?.message || `Error ${response.status}`);
+          }
+
+          aiText = data.choices?.[0]?.message?.content || 'Koi jawab nahi mila.';
+        }
+
+        appendMessage('assistant', aiText);
+        conversationHistory.push({ role: 'assistant', content: aiText });
+      } catch (err) {
+        loadingBubble.remove();
+        appendMessage('assistant', `❌ Connection Error: ${err.message}\n\nUpar **Settings** mein API endpoint aur key check karein.`);
+      }
+    }
+    
